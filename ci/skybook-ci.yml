@@ -1,0 +1,89 @@
+# CI for the skybook-ts-framework folder.
+# GitHub only runs workflows from the repo-root .github/workflows/ folder, so to
+# enable this pipeline copy this file to:  .github/workflows/skybook-ci.yml
+# It only triggers when files inside skybook-ts-framework/ change, so it runs
+# alongside the main playwright.yml without affecting it.
+name: SkyBook Playwright CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: skybook-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: TypeScript typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  test:
+    name: test (shard ${{ matrix.shard }}/3)
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run tests
+        run: npx playwright test --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: skybook-blob-report-${{ matrix.shard }}
+          path: blob-report
+          retention-days: 3
+
+  report:
+    name: merge reports + quality gate
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: skybook-blob-report-*
+          merge-multiple: true
+      - name: Merge shard reports
+        run: npx playwright merge-reports --config merge.config.ts ./all-blob-reports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skybook-playwright-report
+          path: reports
+          retention-days: 14
+      - name: Quality gate
+        run: npm run quality-gate
+        env:
+          MIN_PASS_RATE: 100
+          MAX_FLAKY: 2

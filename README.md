@@ -17,7 +17,7 @@ The System Under Test is **SkyBook**, a dependency-light Node.js demo applicatio
 - **UI and API consistency:** booking created in the UI is verified through the API
 - **Accessibility:** axe-core WCAG 2.1 A/AA scans on key screens
 - **Cross-browser:** Chromium, Firefox, WebKit, and mobile-Safari project profiles
-- **CI quality controls:** sharding, report merging, flaky/pass-rate thresholds, and optional AI triage
+- **CI quality controls:** sharding, report merging, flaky/pass-rate thresholds, and a quality gate
 - **Failure diagnostics:** screenshots, video, and traces retained on failures
 
 ## Architecture
@@ -34,13 +34,13 @@ flowchart LR
   CLIENT --> APP
   CI[Sharded GitHub Actions] --> MERGE[Merged reports]
   MERGE --> GATE{Quality gate}
-  GATE --> TRIAGE[Optional AI triage]
 ```
 
 ## Repository structure
 
 ```text
 skybook-ts-framework/
+├── .github/workflows/        Standalone GitHub Actions workflow
 ├── demo-app/                 SkyBook UI and REST API
 │   ├── public/               Static demo application assets
 │   └── server.js             Express-compatible Node server
@@ -53,7 +53,6 @@ skybook-ts-framework/
 │   ├── api/                  Authentication and booking API tests
 │   ├── ui/                   Login, search, and booking E2E tests
 │   └── a11y/                 axe-core WCAG accessibility tests
-├── ci/skybook-ci.yml         GitHub Actions workflow template
 ├── scripts/quality-gate.mjs  Report-based pass/flaky gate
 ├── global-setup.ts           Health check and local data reset
 ├── merge.config.ts           Shard report merge configuration
@@ -80,7 +79,6 @@ All browser/UI tests use role-, label-, test-id-, or semantic locators where pra
 From the repository root:
 
 ```bash
-cd "Playwright TypeScript Framework/skybook-ts-framework"
 npm install
 npx playwright install
 npm test
@@ -169,30 +167,18 @@ npm run quality-gate
 
 ## CI/CD
 
-`ci/skybook-ci.yml` is a GitHub Actions workflow template. Copy it to `.github/workflows/skybook-ci.yml` to enable it.
+`.github/workflows/skybook-ci.yml` is the standalone GitHub Actions workflow for this repository.
 
 The workflow:
 
 1. runs TypeScript type checking
-2. runs impacted tests for pull requests
-3. runs the complete suite in three shards
-4. installs Chromium, Firefox, and WebKit browsers
-5. merges blob reports into HTML, JSON, and JUnit output
-6. uploads reports for 14 days
-7. applies the quality gate
-8. optionally triages failures with `ai-test-intelligence`
+2. runs the complete suite in three shards
+3. installs Chromium, Firefox, and WebKit browsers
+4. merges blob reports into HTML, JSON, and JUnit output
+5. uploads reports for 14 days
+6. applies the quality gate
 
-The file only triggers for changes under `skybook-ts-framework/`, so it can run alongside workflows for the root JavaScript framework.
-
-## AI-assisted CI
-
-The repository can use [ai-test-intelligence](https://github.com/Pavan098/ai-test-intelligence) to:
-
-- select specs affected by changed files on pull requests
-- classify failed tests as product defects, test defects, environment problems, or flakes
-- write a failure summary into the GitHub job summary
-
-AI triage is optional and can run in rules-only mode without an API key.
+The workflow runs on pushes to `master` or `main`, pull requests, and manual dispatch. It does not depend on the separate AI intelligence repository.
 
 ## Notable defensive test cases
 
