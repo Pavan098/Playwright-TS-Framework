@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkyBook – Flight Booking</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>SkyBook</h1>
+    <p id="welcome" data-testid="welcome" hidden></p>
+    <button id="logout" type="button" hidden>Log out</button>
+  </header>
+
+  <main>
+    <section id="login-section" aria-labelledby="login-heading">
+      <h2 id="login-heading">Sign in</h2>
+      <form id="login-form" novalidate>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="search-section" aria-labelledby="search-heading" hidden>
+      <h2 id="search-heading">Search flights</h2>
+      <form id="search-form" novalidate>
+        <label for="from">From</label>
+        <select id="from" name="from">
+          <option value="DXB">Dubai (DXB)</option>
+          <option value="BOM">Mumbai (BOM)</option>
+        </select>
+        <label for="to">To</label>
+        <select id="to" name="to">
+          <option value="BOM">Mumbai (BOM)</option>
+          <option value="DXB">Dubai (DXB)</option>
+          <option value="AMD">Ahmedabad (AMD)</option>
+          <option value="LAX">Los Angeles (LAX)</option>
+        </select>
+        <button type="submit">Search</button>
+        <p id="search-error" class="error" role="alert"></p>
+      </form>
+      <p id="result-count" aria-live="polite"></p>
+      <ul id="results" aria-label="Flight results"></ul>
+    </section>
+
+    <section id="booking-section" aria-labelledby="booking-heading" hidden>
+      <h2 id="booking-heading">Passenger details</h2>
+      <p id="selected-flight"></p>
+      <form id="booking-form" novalidate>
+        <label for="firstName">First name</label>
+        <input id="firstName" name="firstName" autocomplete="given-name" required />
+        <label for="lastName">Last name</label>
+        <input id="lastName" name="lastName" autocomplete="family-name" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required />
+        <label for="seats">Seats</label>
+        <input id="seats" name="seats" type="number" min="1" max="9" value="1" />
+        <button type="submit">Confirm booking</button>
+        <p id="booking-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="confirmation-section" aria-labelledby="confirmation-heading" hidden>
+      <h2 id="confirmation-heading">Booking confirmed</h2>
+      <dl>
+        <dt>Booking ID</dt><dd data-testid="booking-id"></dd>
+        <dt>PNR</dt><dd data-testid="pnr"></dd>
+        <dt>Total</dt><dd data-testid="total"></dd>
+      </dl>
+      <button id="new-search" type="button">Book another flight</button>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

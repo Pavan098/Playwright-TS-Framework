@@ -1,0 +1,27 @@
+{
+  "name": "skybook-ts-framework",
+  "version": "2.0.0",
+  "description": "Enterprise-style Playwright + TypeScript framework: UI, API and accessibility tests with POM, fixtures, test data factories, sharded CI and a quality gate.",
+  "private": true,
+  "scripts": {
+    "app": "node demo-app/server.js",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=chromium",
+    "test:a11y": "playwright test --project=a11y",
+    "test:cross-browser": "playwright test --project=chromium --project=firefox --project=webkit --project=mobile-safari",
+    "report": "playwright show-report reports/html",
+    "quality-gate": "node scripts/quality-gate.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["playwright", "typescript", "test-automation", "pom", "api-testing", "accessibility", "qa"],
+  "author": "Pavan Motwani",
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "demo-app/public/**": ["tests/ui/**", "tests/a11y/**"],
+    "demo-app/server.js": ["tests/**"]
+  }
+}
