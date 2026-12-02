@@ -1,0 +1,7 @@
+*.html linguist-vendored
+*.html linguist-detectable=false
+reports/** linguist-vendored
+playwright-report/** linguist-vendored
+test-results/** linguist-vendored
+demo-app/public/** linguist-vendored
+*.ts linguist-detectable=true

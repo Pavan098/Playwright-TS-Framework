@@ -6,3 +6,4 @@ all-blob-reports/
 playwright/.cache/
 .env
 .DS_Store
+playwright-report/
